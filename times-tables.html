@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#241147">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Table Vault">
+<title>Times Table Vault</title>
+<style>
+  :root{
+    --grape:#241147; --grape-2:#33195F; --panel:#3B2070; --panel-2:#4A2A85;
+    --pink:#FF5FA2; --tang:#FFA13D; --mint:#46E3B4; --gold:#FFD447;
+    --cream:#FFF3E2; --dim:#A392C8; --lock:#5B4590; --r:18px;
+    --display:"Trebuchet MS","Verdana Rounded",Verdana,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--display);color:var(--cream);
+    background:
+      radial-gradient(900px 400px at 12% -8%, #52267F 0%, transparent 60%),
+      radial-gradient(700px 380px at 96% 4%, #16305E 0%, transparent 62%),
+      var(--grape);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+
+  .top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+  h1{
+    margin:0;font-size:clamp(26px,7vw,44px);line-height:.95;font-weight:700;
+    letter-spacing:-.02em;text-transform:uppercase;color:var(--gold);
+    text-shadow:3px 3px 0 var(--pink), 6px 6px 0 rgba(0,0,0,.25);
+  }
+  h1 span{display:block;font-size:.4em;color:var(--cream);text-shadow:none;letter-spacing:.14em;margin-top:8px;opacity:.75}
+  .purse{
+    background:linear-gradient(180deg,var(--gold),#F0AE12);color:#4A2A00;
+    border-radius:var(--r);padding:10px 18px;text-align:center;min-width:148px;box-shadow:0 5px 0 #9A6C00
+  }
+  .purse b{display:block;font-size:32px;line-height:1}
+  .purse small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+
+  .panel{background:var(--panel);border-radius:var(--r);padding:16px 16px 18px;margin-bottom:16px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.05)}
+  .panel h2{margin:0 0 12px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mint);font-weight:700}
+
+  .chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+  .chip{
+    font-family:inherit;font-size:20px;font-weight:700;color:var(--cream);
+    background:var(--panel-2);border:2px solid transparent;border-radius:14px;
+    height:50px;cursor:pointer;transition:transform .12s, background .12s
+  }
+  .chip[aria-pressed="true"]{background:var(--pink);border-color:#fff;color:#fff;box-shadow:0 4px 0 #B62F6B}
+  .chip.future{opacity:.45}
+  .fields{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  .field input{
+    font-family:inherit;font-size:18px;font-weight:700;color:var(--cream);
+    background:var(--grape-2);border:2px solid #5C3B9E;border-radius:12px;padding:11px;width:150px
+  }
+  input:focus-visible,.chip:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+  .save{
+    font-family:inherit;font-size:18px;font-weight:700;color:#3A1200;cursor:pointer;flex:1;min-width:160px;
+    background:linear-gradient(180deg,var(--tang),#F07C10);border:none;border-radius:14px;padding:13px 24px;
+    box-shadow:0 5px 0 #A44E00;transition:transform .1s
+  }
+  .save:active{transform:translateY(3px);box-shadow:0 2px 0 #A44E00}
+  .hint{margin:12px 0 0;font-size:13px;color:var(--dim);line-height:1.4}
+  .hint.bad{color:var(--pink)}
+  .hint.good{color:var(--mint)}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+  .card{background:var(--panel);border-radius:var(--r);padding:14px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.05);position:relative}
+  .card.empty{opacity:.6}
+  .card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .roundel{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:700;color:#2A0F00;flex:none;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+  .card-name{font-size:14px;font-weight:700;line-height:1.15}
+  .card-name em{display:block;font-style:normal;font-size:11px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+  .bars{display:flex;align-items:flex-end;gap:5px;height:74px;margin:4px 0 8px}
+  .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-width:0}
+  .bar i{width:100%;border-radius:5px 5px 2px 2px;display:block;background:var(--mint);min-height:4px}
+  .bar.best i{background:var(--gold)}
+  .bar b{font-size:10px;font-weight:700}
+  .bar s{font-size:9px;color:var(--dim);text-decoration:none}
+  .stat{font-size:13px;display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px dashed rgba(255,255,255,.13)}
+  .stat span:last-child{font-weight:700}
+  .up{color:var(--mint)}
+  .nothing{font-size:13px;color:var(--dim);padding:14px 0 18px;text-align:center;line-height:1.4}
+  .won{position:absolute;top:10px;right:10px;background:var(--gold);color:#4A2A00;font-size:11px;font-weight:700;padding:3px 8px;border-radius:9px}
+
+  .vault{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+  .coin{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--lock);color:#8A76BE;font-weight:700;box-shadow:inset 0 0 0 3px rgba(255,255,255,.07)}
+  .coin u{display:block;font-size:9.5px;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+  .coin b{font-size:19px;display:block;line-height:1;margin:2px 0}
+  .coin small{display:block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+  .coin.open{
+    background:radial-gradient(circle at 34% 30%, #FFF0A8, var(--gold) 55%, #E0A400);
+    color:#5A3A00;box-shadow:0 5px 0 #9A6C00, inset 0 0 0 3px rgba(255,255,255,.45);
+    animation:pop .45s ease-out
+  }
+  @keyframes pop{0%{transform:scale(.4) rotate(-25deg)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+  .log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto}
+  .log li{display:flex;align-items:center;gap:10px;background:var(--grape-2);border-radius:12px;padding:9px 10px;font-size:13px}
+  .tag{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:13px;color:#2A0F00;flex:none}
+  .log .grow{flex:1;min-width:0}
+  .log .grow em{font-style:normal;color:var(--dim);font-size:11px;display:block;margin-top:2px}
+  .del{background:none;border:none;color:var(--dim);font-family:inherit;font-size:17px;cursor:pointer;padding:4px 8px;border-radius:8px}
+
+  details{background:var(--grape-2);border-radius:var(--r);padding:12px 14px}
+  summary{cursor:pointer;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:700}
+  details[open] summary{margin-bottom:12px}
+  .ghost{font-family:inherit;font-size:13px;font-weight:700;color:var(--cream);cursor:pointer;background:var(--panel-2);border:2px solid #6A48B0;border-radius:11px;padding:10px 14px;margin:0 8px 8px 0}
+  #sheetUrl{width:100%;font-family:inherit;font-size:13px;color:var(--cream);background:var(--grape);border:2px solid #5C3B9E;border-radius:12px;padding:11px;margin-bottom:10px}
+  .status{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:14px;text-align:center}
+  canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:99}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="top">
+    <h1>Times Table Vault<span>Beat your own record</span></h1>
+    <div class="purse"><b id="purseAmt">£0</b><small>banked of £66</small></div>
+  </div>
+
+  <div class="panel">
+    <h2>Log a go</h2>
+    <div class="chips" id="chips"></div>
+    <div class="fields">
+      <div class="field"><label for="fDate">Date</label><input type="date" id="fDate"></div>
+      <div class="field"><label for="fCorrect">Got right</label><input type="number" id="fCorrect" min="0" max="48" inputmode="numeric" placeholder="0–48"></div>
+      <button class="save" id="saveBtn">Save this go</button>
+    </div>
+    <p class="hint" id="hint">Pick a table, then put in how many she got right.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Every table</h2>
+    <div class="cards" id="cards"></div>
+  </div>
+
+  <div class="panel">
+    <h2>The vault — first perfect sheet wins the coin</h2>
+    <div class="vault" id="vault"></div>
+  </div>
+
+  <div class="panel" id="logPanel" hidden>
+    <h2>Recent goes</h2>
+    <ul class="log" id="log"></ul>
+  </div>
+
+  <details>
+    <summary>Grown-up bit</summary>
+    <p class="hint" style="margin-top:0">Paste the Apps Script web app link. Every go then saves to the sheet and loads back on any phone.</p>
+    <input id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false">
+    <button class="ghost" id="saveUrl">Save link</button>
+    <button class="ghost" id="reload">Reload from sheet</button>
+    <button class="ghost" id="wipeBtn">Clear this device</button>
+    <p class="hint" id="syncMsg"></p>
+  </details>
+
+  <p class="status" id="status">Saved on this device</p>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ------------------------------------------------------------------
+   Optional: paste your Apps Script /exec link between the quotes and
+   every device that opens this page is connected with no setup.
+------------------------------------------------------------------ */
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxG_MtSPtBAFhk-TVy_TgmMjUjHAOVbXLuk3KKuMVwWgYY3RmHbwn7vcq2zGqoSdhE/exec";
+
+const TOTAL_Q = 48;
+const TABLES = [3,4,5,6,7,8,9,10,11,12];
+const HUES = {3:'#46E3B4',4:'#FFA13D',5:'#FF5FA2',6:'#FFD447',7:'#7FD4FF',8:'#C4A0FF',9:'#9BE870',10:'#FF8B6B',11:'#6BE0D8',12:'#FFB3E0'};
+const reward = t => t === 10 ? 1 : t;
+const POT = TABLES.reduce((s,t) => s + reward(t), 0);
+const KEY = 'times-table-vault';
+
+let state = { attempts: [], sheetUrl: '' };
+let picked = 3;
+
+const $ = id => document.getElementById(id);
+const ord = n => { const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v-20)%10] || s[v] || s[0]); };
+const money = n => '£' + n;
+const fmtDate = d => { const p = String(d).split('-'); return p[2] + '/' + p[1]; };
+const url = () => SHEET_URL || state.sheetUrl;
+
+/* ---------- storage: Claude artifact or plain browser ---------- */
+const local = {
+  async get(){
+    if (window.storage) { const r = await window.storage.get(KEY, false); return r && r.value; }
+    return localStorage.getItem(KEY);
+  },
+  async set(v){
+    if (window.storage) return window.storage.set(KEY, v, false);
+    localStorage.setItem(KEY, v);
+  }
+};
+async function loadLocal(){
+  try { const raw = await local.get(); if (raw) state = Object.assign(state, JSON.parse(raw)); }
+  catch(e){ /* nothing stored yet */ }
+}
+async function persist(){
+  try { await local.set(JSON.stringify(state)); }
+  catch(e){ say('Could not save on this device.', 'bad'); }
+}
+
+/* ---------- google sheet over JSONP (no CORS trouble) ---------- */
+function callSheet(params){
+  return new Promise((resolve, reject) => {
+    if (!url()) return reject(new Error('no link'));
+    const cb = 'ttv' + Date.now() + Math.floor(Math.random()*1000);
+    const tag = document.createElement('script');
+    window[cb] = data => { delete window[cb]; tag.remove(); clearTimeout(timer); resolve(data); };
+    const timer = setTimeout(() => { delete window[cb]; tag.remove(); reject(new Error('timeout')); }, 12000);
+    tag.onerror = () => { delete window[cb]; tag.remove(); clearTimeout(timer); reject(new Error('failed')); };
+    tag.src = url() + '?' + new URLSearchParams(Object.assign({ callback: cb }, params));
+    document.body.appendChild(tag);
+  });
+}
+
+async function pullFromSheet(quiet){
+  if (!url()) { $('status').textContent = 'Saved on this device'; return; }
+  $('status').textContent = 'Checking the sheet…';
+  try {
+    const data = await callSheet({ action: 'list' });
+    state.attempts = (data.rows || []).map(r => ({
+      id: Number(r.id), table: Number(r.table), date: String(r.date), correct: Number(r.correct)
+    }));
+    await persist();
+    renderAll();
+    $('status').textContent = 'Synced with the sheet';
+    if (!quiet) say('Loaded ' + state.attempts.length + ' goes from the sheet.', 'good', 'syncMsg');
+  } catch(e) {
+    $('status').textContent = 'Sheet unreachable — using this device';
+    if (!quiet) say('No answer from the sheet. Check the link is the /exec one.', 'bad', 'syncMsg');
+  }
+}
+async function pushToSheet(a){
+  if (!url()) return;
+  try { await callSheet({ action: 'add', id: a.id, date: a.date, table: a.table, correct: a.correct });
+        $('status').textContent = 'Synced with the sheet'; }
+  catch(e){ $('status').textContent = 'Saved here — sheet did not answer'; }
+}
+async function dropFromSheet(id){
+  if (!url()) return;
+  try { await callSheet({ action: 'delete', id: id }); } catch(e){}
+}
+
+/* ---------- derived ---------- */
+const goesFor = t => state.attempts.filter(a => a.table === t)
+  .sort((a,b) => a.date === b.date ? a.id - b.id : (a.date < b.date ? -1 : 1));
+const winner = t => goesFor(t).find(a => a.correct === TOTAL_Q);
+const banked = () => TABLES.filter(t => winner(t)).reduce((s,t) => s + reward(t), 0);
+
+function say(msg, kind, where){
+  const el = $(where || 'hint');
+  el.textContent = msg;
+  el.className = 'hint' + (kind ? ' ' + kind : '');
+}
+
+/* ---------- render ---------- */
+function renderChips(){
+  $('chips').innerHTML = TABLES.map(t =>
+    `<button class="chip${goesFor(t).length ? '' : ' future'}" data-t="${t}" aria-pressed="${t===picked}">${t}</button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { picked = +b.dataset.t; renderChips(); });
+}
+
+function renderCards(){
+  $('cards').innerHTML = TABLES.map(t => {
+    const gs = goesFor(t), c = HUES[t], won = winner(t);
+    if (!gs.length) return `<div class="card empty">
+      <div class="card-top"><div class="roundel" style="background:${c}">${t}</div>
+      <div class="card-name">${t} times table<em>worth ${money(reward(t))}</em></div></div>
+      <p class="nothing">No goes yet.<br>First one starts the record.</p></div>`;
+
+    const best = Math.max.apply(null, gs.map(a => a.correct));
+    const bars = gs.slice(-7).map(a => {
+      const h = Math.max(4, Math.round(a.correct / TOTAL_Q * 62));
+      return `<div class="bar${a.correct === best ? ' best' : ''}"><b>${a.correct}</b>
+        <i style="height:${h}px${a.correct === best ? '' : ';background:' + c}"></i>
+        <s>${ord(gs.indexOf(a) + 1)}</s></div>`;
+    }).join('');
+    const last = gs[gs.length - 1];
+    const jump = gs.length > 1 ? last.correct - gs[0].correct : null;
+
+    return `<div class="card">
+      ${won ? `<span class="won">${money(reward(t))} won</span>` : ''}
+      <div class="card-top"><div class="roundel" style="background:${c}">${t}</div>
+        <div class="card-name">${t} times table<em>${gs.length} go${gs.length > 1 ? 'es' : ''}</em></div></div>
+      <div class="bars">${bars}</div>
+      <div class="stat"><span>Record</span><span>${best} / ${TOTAL_Q}</span></div>
+      <div class="stat"><span>Last go</span><span>${last.correct} / ${TOTAL_Q}</span></div>
+      ${jump !== null ? `<div class="stat"><span>Since 1st go</span><span class="${jump > 0 ? 'up' : ''}">${jump > 0 ? '+' : ''}${jump}</span></div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderVault(){
+  $('vault').innerHTML = TABLES.map(t => {
+    const w = winner(t);
+    return `<div class="coin${w ? ' open' : ''}"><div>
+      <u>${t} times</u><b>${money(reward(t))}</b>
+      <small>${w ? 'won ' + fmtDate(w.date) : 'locked'}</small></div></div>`;
+  }).join('');
+  $('purseAmt').textContent = money(banked());
+}
+
+function renderLog(){
+  const recent = state.attempts.slice().sort((a,b) => b.id - a.id).slice(0, 25);
+  $('logPanel').hidden = !recent.length;
+  $('log').innerHTML = recent.map(a => {
+    const n = goesFor(a.table).indexOf(a) + 1;
+    return `<li><span class="tag" style="background:${HUES[a.table]}">${a.table}</span>
+      <span class="grow">${a.correct} out of ${TOTAL_Q} right
+      <em>${a.table} times · ${ord(n)} go · ${fmtDate(a.date)}</em></span>
+      <button class="del" data-id="${a.id}" aria-label="Delete this go">✕</button></li>`;
+  }).join('');
+  $('log').querySelectorAll('.del').forEach(b => b.onclick = async () => {
+    const id = Number(b.dataset.id);
+    state.attempts = state.attempts.filter(a => a.id !== id);
+    await persist(); renderAll(); dropFromSheet(id);
+  });
+}
+
+function renderAll(){ renderChips(); renderCards(); renderVault(); renderLog(); }
+
+/* ---------- saving ---------- */
+$('saveBtn').onclick = async () => {
+  const date = $('fDate').value;
+  const correct = parseInt($('fCorrect').value, 10);
+  if (!date) return say('Pick the date first.', 'bad');
+  if (isNaN(correct) || correct < 0 || correct > TOTAL_Q) return say('How many did she get right? 0 to ' + TOTAL_Q + '.', 'bad');
+
+  const before = !!winner(picked);
+  const prevBest = goesFor(picked).length ? Math.max.apply(null, goesFor(picked).map(a => a.correct)) : -1;
+  const go = { id: Date.now(), table: picked, date: date, correct: correct };
+  state.attempts.push(go);
+  await persist();
+  renderAll();
+
+  if (winner(picked) && !before){
+    say('Whole sheet! ' + money(reward(picked)) + ' unlocked for the ' + picked + 's. 🏆', 'good');
+    burst(140);
+  } else if (correct > prevBest && prevBest >= 0){
+    say('New record for the ' + picked + 's — ' + correct + ' out of ' + TOTAL_Q + '!', 'good');
+    burst(60);
+  } else {
+    say('Saved. That was her ' + ord(goesFor(picked).length) + ' go at the ' + picked + 's.');
+  }
+  $('fCorrect').value = '';
+  pushToSheet(go);
+};
+
+$('saveUrl').onclick = async () => {
+  state.sheetUrl = $('sheetUrl').value.trim();
+  await persist();
+  if (state.sheetUrl) { say('Link saved.', 'good', 'syncMsg'); pullFromSheet(); }
+  else say('Link cleared. Goes stay on this device.', null, 'syncMsg');
+};
+$('reload').onclick = () => pullFromSheet();
+$('wipeBtn').onclick = async () => {
+  if (!confirm('Delete every go stored on this device?')) return;
+  state.attempts = []; await persist(); renderAll();
+  say('Cleared here. The sheet still has them — press Reload to bring them back.', null, 'syncMsg');
+};
+
+/* ---------- confetti ---------- */
+const cv = $('confetti'), cx = cv.getContext('2d');
+let bits = [];
+function burst(n){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#FFD447','#FF5FA2','#46E3B4','#FFA13D','#7FD4FF'];
+  const running = bits.length > 0;
+  for (let i = 0; i < n; i++) bits.push({
+    x: innerWidth/2 + (Math.random()-.5)*220, y: innerHeight*.34,
+    vx: (Math.random()-.5)*13, vy: Math.random()*-13-4,
+    s: 5+Math.random()*7, c: cols[i % cols.length], r: Math.random()*6, life: 1
+  });
+  if (!running) requestAnimationFrame(tick);
+}
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  bits.forEach(b => { b.vy += .42; b.x += b.vx; b.y += b.vy; b.r += .16; b.life -= .011;
+    cx.save(); cx.globalAlpha = Math.max(0, b.life); cx.translate(b.x, b.y); cx.rotate(b.r);
+    cx.fillStyle = b.c; cx.fillRect(-b.s/2, -b.s/2, b.s, b.s*.62); cx.restore(); });
+  bits = bits.filter(b => b.life > 0 && b.y < cv.height + 40);
+  if (bits.length) requestAnimationFrame(tick); else cx.clearRect(0,0,cv.width,cv.height);
+}
+
+/* ---------- start ---------- */
+(async () => {
+  await loadLocal();
+  $('fDate').value = new Date().toISOString().slice(0,10);
+  $('sheetUrl').value = state.sheetUrl || '';
+  if (SHEET_URL) { $('sheetUrl').value = SHEET_URL; $('sheetUrl').disabled = true; }
+  picked = TABLES.find(t => goesFor(t).length) || 3;
+  renderAll();
+  if (url()) pullFromSheet(true);
+})();
+</script>
+</body>
+</html>
